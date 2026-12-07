@@ -1,0 +1,94 @@
+<?php
+
+namespace Rijritme;
+
+final class Settings
+{
+    public const OPTION = 'rijritme_settings';
+
+    public const ENDPOINT_PATH = '/api/v1/prijzen';
+
+    /** WP-Cron schedules offered in the settings; hourly keeps a price change within the hour. */
+    public const INTERVALS = ['hourly', 'twicedaily', 'daily'];
+
+    /** "always": € 75,00. "auto": € 75 for round amounts, € 74,65 otherwise. */
+    public const CENTS_MODES = ['always', 'auto'];
+
+    /** @return array{url: string, interval: string, cents: string} */
+    public static function all(): array
+    {
+        $stored = get_option(self::OPTION, []);
+
+        return array_merge(
+            ['url' => '', 'interval' => 'hourly', 'cents' => 'always'],
+            is_array($stored) ? $stored : []
+        );
+    }
+
+    public static function url(): string
+    {
+        return (string) self::all()['url'];
+    }
+
+    public static function interval(): string
+    {
+        $interval = self::all()['interval'];
+
+        return in_array($interval, self::INTERVALS, true) ? $interval : 'hourly';
+    }
+
+    public static function centsMode(): string
+    {
+        $mode = self::all()['cents'];
+
+        return in_array($mode, self::CENTS_MODES, true) ? $mode : 'always';
+    }
+
+    public static function endpoint(): string
+    {
+        $url = self::url();
+
+        return $url === '' ? '' : $url.self::ENDPOINT_PATH;
+    }
+
+    /**
+     * Reduces what an admin types to scheme://host[:port]. Returns '' for empty input and null when invalid.
+     * Plain http is only accepted for local development hosts.
+     */
+    public static function normaliseUrl(string $raw): ?string
+    {
+        $raw = trim($raw);
+        if ($raw === '') {
+            return '';
+        }
+
+        if (! preg_match('#^[a-z][a-z0-9+.-]*://#i', $raw)) {
+            $raw = 'https://'.$raw;
+        }
+
+        $parts = parse_url($raw);
+        if (! is_array($parts) || empty($parts['host']) || empty($parts['scheme'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+
+        if (! preg_match('/^[a-z0-9.-]+$/', $host) && ! preg_match('/^\[[0-9a-f:]+\]$/', $host)) {
+            return null;
+        }
+
+        if ($scheme !== 'https' && ! ($scheme === 'http' && self::isLocalHost($host))) {
+            return null;
+        }
+
+        return $scheme.'://'.$host.(isset($parts['port']) ? ':'.(int) $parts['port'] : '');
+    }
+
+    private static function isLocalHost(string $host): bool
+    {
+        return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)
+            || substr($host, -5) === '.test'
+            || substr($host, -10) === '.localhost';
+    }
+}

@@ -1,0 +1,44 @@
+/* Light defaults that follow the theme's fonts and colours; switch off with the rijritme_load_css filter. */
+.rijritme-pakketten {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin: 1.5rem 0 0.5rem;
+}
+
+.rijritme-pakket {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.rijritme-pakket__naam {
+    margin: 0 0 0.25rem;
+}
+
+.rijritme-pakket__omschrijving {
+    margin: 0 0 0.75rem;
+    opacity: 0.8;
+}
+
+.rijritme-pakket__prijs {
+    font-size: 1.75em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 0.5rem 0;
+}
+
+.rijritme-pakket__details {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rijritme-pakket__details li {
+    margin: 0.2rem 0;
+}
+
+.rijritme-pakketten__btw {
+    font-size: 0.875em;
+    opacity: 0.75;
+}
