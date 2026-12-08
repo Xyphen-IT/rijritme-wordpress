@@ -10,6 +10,7 @@ final class Plugin
         add_action('init', [Shortcodes::class, 'register']);
         add_action('init', [self::class, 'ensureScheduled']);
         add_action(Refresher::HOOK, [Refresher::class, 'cron'], 10, 0);
+        Updater::boot();
 
         if (is_admin()) {
             Admin::boot();

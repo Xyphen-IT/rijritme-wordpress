@@ -4,7 +4,7 @@ Tags: rijschool, prijzen, pakketten, shortcode
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,9 +29,14 @@ De plugin haalt de prijzen op de achtergrond op (standaard elk uur) en bewaart z
 3. Vul in WordPress onder Instellingen → Rijritme het adres van je Rijritme-omgeving in en klik op Opslaan.
 4. Kopieer de korte code van een pakket en plak die in een pagina.
 
+Nieuwe versies verschijnen vanzelf onder Plugins (vanaf 0.2.0; de plugin kijkt twee keer per dag op GitHub). Versie 0.1.0 moet je één keer met de hand bijwerken.
+
 WP-Cron draait alleen als er bezoekers zijn. Heeft je hosting een echte cron, laat die dan elke vijf minuten `wp-cron.php` aanroepen.
 
 == Changelog ==
+
+= 0.2.0 =
+* Updates via WordPress: nieuwe versies komen uit de releases op GitHub en verschijnen gewoon onder Plugins.
 
 = 0.1.0 =
 * Eerste versie: korte codes voor een prijs en voor een overzicht, verversen op de achtergrond, paginacache legen na een wijziging.
