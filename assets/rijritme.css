@@ -132,15 +132,33 @@
     flex: none;
 }
 
+/* The moment field is a fieldset: the legend is the visible heading, the select's label is for screen readers. */
+fieldset.rijritme-proefles__moment {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.rijritme-proefles__legenda {
+    font-weight: 600;
+    padding: 0;
+    margin: 0 0 0.3rem;
+}
+
+.rijritme-proefles__moment > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
 .rijritme-proefles__moment--kiezer > select {
     position: absolute;
     left: -10000px;
     width: 1px;
     height: 1px;
-}
-
-.rijritme-proefles__moment--kiezer > label {
-    display: none;
 }
 
 .rijritme-agenda__dag:focus-visible,
@@ -185,12 +203,21 @@
 
 /*
  * Calendar of free moments. The accent follows --rijritme-accent (default bordblauw); set it to the school
- * colour in the theme, as long as it stays readable on white. Never tinted tiles: white with a coloured border.
+ * colour in the theme. It must be dark enough for text on white and for white text on it (the chosen day and
+ * time are filled with it). For a light accent set --rijritme-accent-tekst to a dark colour; browsers that
+ * know contrast-color() pick white or black themselves. Never tinted tiles: white with a coloured border.
  */
 .rijritme-agenda {
     --rijritme-accent: #0057a8;
+    --rijritme-accent-tekst: #fff;
     max-width: 36rem;
     margin: 0.5rem 0 1rem;
+}
+
+@supports (color: contrast-color(red)) {
+    .rijritme-agenda {
+        --rijritme-accent-tekst: contrast-color(var(--rijritme-accent));
+    }
 }
 
 .rijritme-agenda__nav {
@@ -218,19 +245,29 @@
 }
 
 .rijritme-agenda__koppen,
-.rijritme-agenda__week {
+.rijritme-agenda__dagen {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.3rem;
 }
 
 .rijritme-agenda--zondag .rijritme-agenda__koppen,
-.rijritme-agenda--zondag .rijritme-agenda__week {
+.rijritme-agenda--zondag .rijritme-agenda__dagen {
     grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .rijritme-agenda__week {
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.5rem;
+}
+
+.rijritme-agenda__maand {
+    font-size: 0.85em;
+    font-weight: 600;
+    margin: 0.25rem 0 0.25rem 0.15rem;
+}
+
+.rijritme-agenda__maand[hidden] {
+    display: none;
 }
 
 .rijritme-agenda__week[hidden] {
@@ -247,10 +284,12 @@
 
 .rijritme-agenda__dag {
     position: relative;
+    box-sizing: border-box;
     font: inherit;
     font-size: 0.8em;
     line-height: 1.25;
-    min-height: 3.25rem;
+    min-height: 3.5rem;
+    margin: 0;
     padding: 0.3rem 0.15rem;
     border: 1px solid rgba(0, 0, 0, 0.12);
     border-radius: 8px;
@@ -265,9 +304,9 @@
     overflow: hidden;
 }
 
-/* "14 dec" wraps to two lines in narrow cells instead of being cut off. */
 .rijritme-agenda__datum {
-    overflow-wrap: normal;
+    font-size: 1.15em;
+    font-variant-numeric: tabular-nums;
 }
 
 .rijritme-agenda__aantal {
@@ -284,10 +323,17 @@
     font-weight: 700;
 }
 
-.rijritme-agenda__dag--vrij[aria-pressed="true"] {
-    box-shadow: inset 0 0 0 2px var(--rijritme-accent);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+/* The chosen day and time: a solid fill in the accent. */
+.rijritme-agenda .rijritme-agenda__dag--vrij[aria-pressed="true"],
+.rijritme-agenda .rijritme-agenda__tijd[aria-pressed="true"] {
+    background: var(--rijritme-accent);
+    border-color: var(--rijritme-accent);
+    color: var(--rijritme-accent-tekst);
+    text-decoration: none;
+}
+
+.rijritme-agenda .rijritme-agenda__dag--vrij[aria-pressed="true"] .rijritme-agenda__datum {
+    color: inherit;
 }
 
 .rijritme-agenda__dag--geen {
@@ -301,7 +347,10 @@
     opacity: 0.6;
 }
 
-/* Today: a solid dark border and a bold date; the word "vandaag" is for screen readers (in the label). */
+/*
+ * Today: a solid dark border; the word "vandaag" is for screen readers (in the label). Without moments it is
+ * muted and has no status text; with moments it is a normal day with a bold date.
+ */
 .rijritme-agenda__dag--vandaag {
     border: 2px solid #1d2327;
     opacity: 1;
@@ -310,6 +359,15 @@
 .rijritme-agenda__dag--vandaag .rijritme-agenda__datum {
     font-weight: 700;
     color: #1d2327;
+}
+
+.rijritme-agenda__dag--voorbij.rijritme-agenda__dag--vandaag {
+    color: #646970;
+}
+
+.rijritme-agenda__dag--voorbij.rijritme-agenda__dag--vandaag .rijritme-agenda__datum {
+    font-weight: 400;
+    color: #646970;
 }
 
 .rijritme-agenda__vandaag {
@@ -357,9 +415,7 @@
 }
 
 .rijritme-agenda__tijd[aria-pressed="true"] {
-    border-width: 2px;
     font-weight: 700;
-    box-shadow: inset 0 0 0 1px var(--rijritme-accent);
 }
 
 .rijritme-agenda__lijst p {

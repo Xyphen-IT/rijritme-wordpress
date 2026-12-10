@@ -4,7 +4,7 @@ Tags: rijschool, prijzen, pakketten, proefles, shortcode
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Met korte codes toon je de prijs van een pakket, of al je pakketten als kaarten:
 Proefles aanvragen op je eigen website:
 
 * `[rijritme_proefles]` toont het formulier. De bezoeker kiest in een kleine agenda een dag en een tijd uit de vrije momenten en vult naam, e-mail en telefoon in. De aanvraag komt in Rijritme als verzoek; jij bevestigt de proefles. Het formulier werkt ook zonder JavaScript en met een paginacache.
-* `[rijritme_agenda]` toont een kleine agenda met de vrije proeflessen van de komende twee weken (maandag tot en met zaterdag; zondag alleen als er dan iets vrij is). Bij elke dag staat hoeveel momenten vrij zijn; een klik op de dag toont de tijden, een klik op een tijd opent het formulier met dat moment al gekozen. Keuzes: `dagen="7"` (hoeveel dagen vooruit, standaard 14), `compact="1"` (één week tegelijk), `link="/proefles"` (een andere pagina dan die je onder Instellingen koos). Zonder JavaScript ziet de bezoeker per dag de vrije tijden als links. De agenda toont alleen vrije momenten, geen namen. De accentkleur pas je aan met de CSS-variabele `--rijritme-accent` op `.rijritme-agenda`; kies een kleur die goed leesbaar is op wit.
+* `[rijritme_agenda]` toont een kleine agenda met de vrije proeflessen van de komende twee weken (maandag tot en met zaterdag; zondag alleen als er dan iets vrij is). Bij elke dag staat hoeveel momenten vrij zijn; een klik op de dag toont de tijden, een klik op een tijd opent het formulier met dat moment al gekozen. Keuzes: `dagen="7"` (hoeveel dagen vooruit, standaard 14), `compact="1"` (één week tegelijk), `link="/proefles"` (een andere pagina dan die je onder Instellingen koos). Zonder JavaScript ziet de bezoeker per dag de vrije tijden als links. De agenda toont alleen vrije momenten, geen namen. De accentkleur pas je aan met de CSS-variabele `--rijritme-accent` op `.rijritme-agenda`. De gekozen dag en tijd krijgen die kleur als vlak met witte tekst, dus kies een donkere kleur die goed leesbaar is op wit en waarop witte tekst goed leesbaar is. Is je kleur licht, zet dan ook `--rijritme-accent-tekst` op een donkere kleur.
 * `[rijritme_volgende_proefles]` toont één regel, bijvoorbeeld "Eerstvolgende vrije proefles: vrijdag 11 december om 09:00", met een knop naar de pagina met het formulier. Die pagina kies je onder Rijritme → Instellingen; met `link="/proefles"` kies je een andere, met `knop="..."` een andere tekst.
 * Staat de module Proeflesplanner in Rijritme uit, dan zien bezoekers niets en zie jij als beheerder wat je moet doen.
 * Wat de bezoeker invult, gaat via je eigen WordPress-site naar Rijritme en wordt niet in WordPress bewaard.
@@ -49,6 +49,12 @@ Nieuwe versies verschijnen vanzelf onder Plugins (vanaf 0.2.0; de plugin kijkt t
 WP-Cron draait alleen als er bezoekers zijn. Heeft je hosting een echte cron, laat die dan elke vijf minuten `wp-cron.php` aanroepen.
 
 == Changelog ==
+
+= 0.3.1 =
+* Vandaag staat nooit meer op "vol": een proefles kan op zijn vroegst morgen. Zonder vrije momenten is vandaag een grijs vakje met een donkere rand.
+* De gekozen dag en de gekozen tijd zijn een vlak in de accentkleur met witte tekst, zodat je meteen ziet wat je koos.
+* Elk vakje toont alleen het dagnummer met daaronder "3 vrij" of "vol"; de maand staat boven de eerste week en boven een week waarin een nieuwe maand begint ("december", of "december / januari"). Alle vakjes zijn even hoog, ook op een telefoon.
+* In het proeflesformulier staat boven de agenda de kop "Kies een dag en tijd", ook voor schermlezers.
 
 = 0.3.0 =
 * Proefles aanvragen op je website met `[rijritme_proefles]`, de vrije momenten in een kleine agenda met `[rijritme_agenda]`, en de eerstvolgende vrije proefles met `[rijritme_volgende_proefles]`.

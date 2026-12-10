@@ -103,7 +103,8 @@ final class Agenda
                     continue;
                 }
                 $slots = $byDate[$date] ?? [];
-                if ($date < $today || $date > $last) {
+                // Today without moments is not "vol": trial lessons start tomorrow at the earliest.
+                if ($date < $today || $date > $last || ($date === $today && $slots === [])) {
                     $state = 'voorbij';
                 } else {
                     $state = $slots === [] ? 'geen' : 'vrij';
@@ -209,13 +210,16 @@ final class Agenda
         foreach ($model['weeks'] as $index => $week) {
             $shown = $index >= $model['first_week'] && $index < $model['first_week'] + $model['visible'];
             $html .= '<div class="rijritme-agenda__week" data-week="'.$index.'"'.($shown ? '' : ' hidden').'>';
+            $newMonth = self::startsMonth($model['weeks'], $index);
+            $html .= '<p class="rijritme-agenda__maand" aria-hidden="true" data-nieuw="'.($newMonth ? '1' : '0').'"'.($newMonth || $index === $model['first_week'] ? '' : ' hidden').'>'
+                .esc_html(self::months($week)).'</p><div class="rijritme-agenda__dagen">';
             foreach ($week as $day) {
                 $html .= self::cell($day);
                 if ($day['state'] === 'vrij') {
                     $templates .= self::dayTimes($day, $mode, $link);
                 }
             }
-            $html .= '</div>';
+            $html .= '</div></div>';
         }
 
         $html .= '<p class="rijritme-agenda__hint">'.esc_html__('Kies een dag met vrije momenten.', 'rijritme').'</p>';
@@ -224,10 +228,36 @@ final class Agenda
         return $html.$templates.'</div>';
     }
 
+    /** "december", or "december / januari" for a week that spans two months. */
+    public static function months(array $week): string
+    {
+        $months = [];
+        foreach ($week as $day) {
+            $months[] = Dates::month($day['date']);
+        }
+
+        return implode(' / ', array_values(array_unique($months)));
+    }
+
+    /**
+     * Whether week $index gets its month heading: the first week, and a week whose months differ from the
+     * month the week before ended in. The script also shows it on the first week in view.
+     */
+    public static function startsMonth(array $weeks, int $index): bool
+    {
+        if ($index === 0) {
+            return true;
+        }
+        $previous = $weeks[$index - 1];
+
+        return self::months($weeks[$index]) !== Dates::month($previous[count($previous) - 1]['date']);
+    }
+
+    /** Only the day number in the cell, so every cell has the same height; the month is above the week. */
     private static function cell(array $day): string
     {
         $classes = 'rijritme-agenda__dag rijritme-agenda__dag--'.$day['state'].($day['today'] ? ' rijritme-agenda__dag--vandaag' : '');
-        $date = '<span class="rijritme-agenda__datum">'.esc_html(Dates::short($day['date'])).'</span>';
+        $date = '<span class="rijritme-agenda__datum">'.esc_html((string) (int) substr($day['date'], 8, 2)).'</span>';
         $today = $day['today'] ? '<span class="rijritme-agenda__vandaag">'.esc_html__('vandaag', 'rijritme').'</span>' : '';
         $name = $day['today'] ? sprintf(__('vandaag, %s', 'rijritme'), Dates::day($day['date'])) : Dates::day($day['date']);
 
@@ -244,7 +274,11 @@ final class Agenda
                 .$date.$today.'<span class="rijritme-agenda__aantal">'.esc_html__('vol', 'rijritme').'</span></span>';
         }
 
-        return '<span class="'.$classes.'" aria-hidden="true">'.$date.$today.'</span>';
+        if ($day['today']) {
+            return '<span class="'.$classes.'" aria-label="'.esc_attr($name).'" role="img">'.$date.$today.'</span>';
+        }
+
+        return '<span class="'.$classes.'" aria-hidden="true">'.$date.'</span>';
     }
 
     /** The free times of one day; the script copies them into the live region when the day is chosen. */

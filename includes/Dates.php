@@ -23,14 +23,12 @@ final class Dates
 
     private const SHORT_DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
-    private const SHORT_MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-
-    /** "2026-12-15" → "15 dec". */
-    public static function short(string $date): string
+    /** "2026-12-15" → "december"; '' for anything else. */
+    public static function month(string $date): string
     {
         $parts = array_map('intval', explode('-', $date));
 
-        return count($parts) === 3 && checkdate($parts[1], $parts[2], $parts[0]) ? $parts[2].' '.self::SHORT_MONTHS[$parts[1] - 1] : '';
+        return count($parts) === 3 && checkdate($parts[1], $parts[2], $parts[0]) ? self::MONTHS[$parts[1] - 1] : '';
     }
 
     /** 1 (Monday) to 7 (Sunday) → "ma" to "zo". */

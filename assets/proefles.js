@@ -65,6 +65,9 @@
             each(weeks, function (week) {
                 var index = parseInt(week.getAttribute('data-week'), 10);
                 week.hidden = index < start || index >= start + visible;
+                // The month above the first week in view, and above a week where the month changes.
+                var month = week.querySelector('.rijritme-agenda__maand');
+                if (month) { month.hidden = index !== start && month.getAttribute('data-nieuw') !== '1'; }
             });
             prev.disabled = start <= 0;
             next.disabled = start >= maxStart;

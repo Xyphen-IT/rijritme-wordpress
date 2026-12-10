@@ -252,7 +252,7 @@ final class TrialLessonForm
             $moments .= '</optgroup>';
         }
         $agenda = Agenda::render($data, Agenda::MODE_FORM, Agenda::DEFAULT_DAYS, false, '', Agenda::today());
-        $html .= self::field('start', __('Moment', 'rijritme'), '<select id="rijritme-start" name="start" required%s>'.$moments.'</select>', $errors, 'rijritme-proefles__moment', $agenda);
+        $html .= self::field('start', __('Moment', 'rijritme'), '<select id="rijritme-start" name="start" required%s>'.$moments.'</select>', $errors, 'rijritme-proefles__moment', $agenda, __('Kies een dag en tijd', 'rijritme'));
 
         $inputs = [
             'first_name' => [__('Voornaam', 'rijritme'), 'text', 'given-name', 100],
@@ -291,24 +291,27 @@ final class TrialLessonForm
         return $html.'</form>';
     }
 
-    /** @param array<string, string> $errors */
     /**
      * $control holds "%s" in its opening tag for the aria attributes; only that first one is replaced, so a
      * "%" the visitor typed cannot break the form.
      *
+     * @param array<string, string> $errors
      * @param string $extra trusted markup placed after the control (the calendar)
+     * @param string $legend makes the field a fieldset with this visible legend
      */
-    private static function field(string $name, string $label, string $control, array $errors, string $class = '', string $extra = ''): string
+    private static function field(string $name, string $label, string $control, array $errors, string $class = '', string $extra = '', string $legend = ''): string
     {
         $error = $errors[$name] ?? '';
         $describedBy = ' aria-describedby="rijritme-'.$name.'-fout"'.($error !== '' ? ' aria-invalid="true"' : '');
+        $tag = $legend !== '' ? 'fieldset' : 'div';
 
-        return '<div class="rijritme-proefles__veld'.($class !== '' ? ' '.$class : '').'" data-veld="'.esc_attr($name).'">'
+        return '<'.$tag.' class="rijritme-proefles__veld'.($class !== '' ? ' '.$class : '').'" data-veld="'.esc_attr($name).'">'
+            .($legend !== '' ? '<legend class="rijritme-proefles__legenda">'.esc_html($legend).'</legend>' : '')
             .'<label for="rijritme-'.$name.'">'.esc_html($label).'</label>'
             .substr_replace($control, $describedBy, (int) strpos($control, '%s'), 2)
             .$extra
             .'<span id="rijritme-'.$name.'-fout" class="rijritme-proefles__fout">'.esc_html($error).'</span>'
-            .'</div>';
+            .'</'.$tag.'>';
     }
 
     private static function checkbox(string $name, string $label, bool $checked): string
