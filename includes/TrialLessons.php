@@ -39,14 +39,27 @@ final class TrialLessons
     public const NEXT_TTL = 600;
 
     /**
-     * Every request reaches the planner from this server's address, and the planner allows 3 a minute and
-     * 10 a day per address. A per-visitor limit keeps one visitor from using up the whole site's share.
+     * The planner allows 3 requests a minute and 10 a day per address. Without a key every request comes from
+     * this server's address; with the school's key the planner counts per visitor. This per-visitor limit
+     * keeps one visitor from using up the site's share either way.
      */
     public const VISITOR_LIMIT = 3;
 
     public const VISITOR_WINDOW = 600;
 
     public const HONEYPOT = 'website';
+
+    /** The school's website key (Settings::siteKey()) and the visitor's address, sent on every planner call. */
+    public const KEY_HEADER = 'X-Rijritme-Site-Key';
+
+    public const VISITOR_HEADER = 'X-Rijritme-Visitor-Ip';
+
+    /** Whether the planner accepted the key on the last call: ['state' => ok|refused, 'at' => time]. */
+    public const KEY_STATE_OPTION = 'rijritme_site_key_state';
+
+    public const KEY_OK = 'ok';
+
+    public const KEY_REFUSED = 'refused';
 
     /** Same text as the planner's answer (TrialLessonController::THANKS), used when its answer has none. */
     public const THANKS = 'Bedankt! Je aanvraag is binnen. Het is nog geen vaste afspraak: de rijschool bevestigt je proefles of stelt een ander moment voor, per e-mail.';
@@ -76,6 +89,19 @@ final class TrialLessons
     {
         delete_transient(self::OFFER_CACHE);
         delete_transient(self::NEXT_CACHE);
+    }
+
+    /** ok, refused, or '' when no call with this key has been answered yet. */
+    public static function keyState(): string
+    {
+        $state = get_option(self::KEY_STATE_OPTION, []);
+
+        return is_array($state) && in_array($state['state'] ?? '', [self::KEY_OK, self::KEY_REFUSED], true) ? $state['state'] : '';
+    }
+
+    public static function forgetKeyState(): void
+    {
+        delete_option(self::KEY_STATE_OPTION);
     }
 
     /**
@@ -164,7 +190,7 @@ final class TrialLessons
     /** @param array<string, string> $body */
     private static function post(array $body): array
     {
-        $response = wp_remote_post(Settings::trialEndpoint(), [
+        $response = self::send('POST', Settings::trialEndpoint(), [
             'timeout' => 10,
             'redirection' => 0,
             'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json'],
@@ -216,10 +242,56 @@ final class TrialLessons
         return self::result(self::ERROR, self::unreachable());
     }
 
+    /**
+     * One call to the planner, with the key and the visitor's address when a key is set. The planner answers
+     * 401 to a key it does not know, before it counts anything: that is remembered for the Websitecheck and
+     * the call is repeated without the key, so visitors can still ask for a trial lesson.
+     *
+     * @param array<string, mixed> $args
+     * @return array|\WP_Error
+     */
+    private static function send(string $method, string $url, array $args)
+    {
+        $key = Settings::siteKey();
+        $plain = $args;
+        if ($key !== '') {
+            $args['headers'][self::KEY_HEADER] = $key;
+            $visitor = Visitor::ip();
+            if ($visitor !== '') {
+                $args['headers'][self::VISITOR_HEADER] = $visitor;
+            }
+        }
+
+        $response = $method === 'POST' ? wp_remote_post($url, $args) : wp_remote_get($url, $args);
+        if ($key === '' || is_wp_error($response)) {
+            return $response;
+        }
+
+        $code = (int) wp_remote_retrieve_response_code($response);
+        if ($code === 401) {
+            self::rememberKeyState(self::KEY_REFUSED);
+
+            return $method === 'POST' ? wp_remote_post($url, $plain) : wp_remote_get($url, $plain);
+        }
+        if ($code >= 200 && $code < 500) {
+            self::rememberKeyState(self::KEY_OK);
+        }
+
+        return $response;
+    }
+
+    /** Written only when the state changes, not on every call. */
+    private static function rememberKeyState(string $state): void
+    {
+        if (self::keyState() !== $state) {
+            update_option(self::KEY_STATE_OPTION, ['state' => $state, 'at' => time()], false);
+        }
+    }
+
     /** @return array{state: string, data: ?array, message: ?string} */
     private static function fetch(string $endpoint): array
     {
-        $response = wp_remote_get($endpoint, [
+        $response = self::send('GET', $endpoint, [
             'timeout' => 5,
             'redirection' => 2,
             'headers' => ['Accept' => 'application/json'],

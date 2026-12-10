@@ -1,4 +1,4 @@
-/* Settings page: "Kopiëren" puts a shortcode on the clipboard. */
+/* Settings page: "Kopiëren" puts a shortcode on the clipboard; "Tonen" shows what is typed in the key field. */
 (function () {
     'use strict';
 
@@ -31,6 +31,18 @@
             } else {
                 fallback(code, button);
             }
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.rijritme-toon'), function (button) {
+        var field = document.getElementById(button.getAttribute('aria-controls'));
+        if (!field) { return; }
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var show = field.type === 'password';
+            field.type = show ? 'text' : 'password';
+            button.textContent = show ? 'Verbergen' : 'Tonen';
+            button.setAttribute('aria-pressed', show ? 'true' : 'false');
         });
     });
 }());

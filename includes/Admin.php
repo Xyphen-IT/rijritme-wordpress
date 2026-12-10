@@ -93,12 +93,25 @@ final class Admin
         $cents = (string) ($input['cents'] ?? 'always');
         $trialPage = absint($input['trial_page'] ?? 0);
 
+        // The key is never printed back: an empty field keeps the stored key.
+        $siteKey = Settings::normaliseSiteKey((string) ($current['site_key'] ?? '')) ?? '';
+        $typedKey = Settings::normaliseSiteKey((string) ($input['site_key'] ?? ''));
+        if (! empty($input['site_key_remove'])) {
+            $siteKey = '';
+        } elseif ($typedKey === null) {
+            add_settings_error(self::PAGE, 'site_key', __('Deze sleutel klopt niet. Kopieer hem opnieuw in Rijritme onder Instellingen, Agenda, Proeflesplanner, met de knop Kopiëren.', 'rijritme'));
+        } elseif ($typedKey !== '') {
+            $siteKey = $typedKey;
+        }
+
         return [
             'url' => $url,
             'interval' => in_array($interval, Settings::INTERVALS, true) ? $interval : 'hourly',
             'cents' => in_array($cents, Settings::CENTS_MODES, true) ? $cents : 'always',
             'offers' => ! empty($input['offers']),
             'trial_page' => $trialPage > 0 && get_post_type($trialPage) === 'page' ? $trialPage : 0,
+            'site_key' => $siteKey,
+            'behind_proxy' => ! empty($input['behind_proxy']),
         ];
     }
 
@@ -113,6 +126,15 @@ final class Admin
     {
         $old = is_array($old) ? $old : [];
         $new = is_array($new) ? $new : [];
+
+        // A new key (or address) is tried at once, so the settings page and the Websitecheck say whether it works.
+        if (($old['site_key'] ?? '') !== ($new['site_key'] ?? '') || ($old['url'] ?? '') !== ($new['url'] ?? '')) {
+            TrialLessons::forget();
+            TrialLessons::forgetKeyState();
+            if (($new['url'] ?? '') !== '' && ($new['site_key'] ?? '') !== '') {
+                TrialLessons::offer(true);
+            }
+        }
 
         if (($old['url'] ?? '') !== ($new['url'] ?? '')) {
             Store::clear();
@@ -245,6 +267,19 @@ final class Admin
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><label for="rijritme-site-key"><?php echo esc_html__('Sleutel van je rijschool', 'rijritme'); ?></label></th>
+                        <td>
+                            <?php echo self::siteKeyField($option); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in siteKeyField() ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php echo esc_html__('Proxy of CDN', 'rijritme'); ?></th>
+                        <td>
+                            <label><input type="checkbox" name="<?php echo esc_attr($option); ?>[behind_proxy]" value="1" <?php checked(Settings::behindProxy()); ?>> <?php echo esc_html__('Mijn site staat achter een proxy of CDN', 'rijritme'); ?></label>
+                            <p class="description"><?php echo esc_html__('Alleen aanvinken als je site achter bijvoorbeeld Cloudflare staat. De plugin leest het adres van de bezoeker dan uit de header X-Forwarded-For.', 'rijritme'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><?php echo esc_html__('Aanbiedingen', 'rijritme'); ?></th>
                         <td>
                             <label><input type="checkbox" name="<?php echo esc_attr($option); ?>[offers]" value="1" <?php checked(Settings::all()['offers']); ?>> <?php echo esc_html__('Aanbiedingen van Rijritme en Hostage tonen in de Websitecheck en op het dashboard', 'rijritme'); ?></label>
@@ -307,6 +342,38 @@ final class Admin
             <p class="screen-reader-text" aria-live="polite" id="rijritme-kopieer-status"></p>
         </div>
         <?php
+    }
+
+    /**
+     * Password field that starts empty (the key is never printed back), a "Tonen" button for what is typed,
+     * the last four characters of the stored key and whether Rijritme accepted it.
+     */
+    public static function siteKeyField(string $option): string
+    {
+        $hint = Settings::siteKeyHint();
+        $state = $hint === '' ? '' : TrialLessons::keyState();
+
+        $html = '<input type="password" id="rijritme-site-key" class="regular-text code" name="'.esc_attr($option).'[site_key]" value="" autocomplete="new-password" spellcheck="false" autocapitalize="off" maxlength="80" aria-describedby="rijritme-site-key-uitleg">';
+        $html .= ' <button type="button" class="button rijritme-toon" aria-controls="rijritme-site-key" aria-pressed="false" hidden>'.esc_html__('Tonen', 'rijritme').'</button>';
+        $html .= '<p class="description" id="rijritme-site-key-uitleg">';
+        if ($hint === '') {
+            $html .= esc_html__('Maak de sleutel in Rijritme onder Instellingen, Agenda, Proeflesplanner en plak hem hier. Met de sleutel telt Rijritme proeflesaanvragen per bezoeker in plaats van voor je hele website.', 'rijritme');
+        } else {
+            $html .= esc_html(sprintf(__('Opgeslagen sleutel eindigt op %s. Laat het veld leeg om hem te houden.', 'rijritme'), $hint));
+        }
+        $html .= '</p>';
+
+        if ($state === TrialLessons::KEY_REFUSED) {
+            $html .= '<p class="rijritme-sleutel rijritme-sleutel--fout"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> '.esc_html__('Rijritme herkent deze sleutel niet. Maak in Rijritme een nieuwe sleutel en plak die hier.', 'rijritme').'</p>';
+        } elseif ($state === TrialLessons::KEY_OK) {
+            $html .= '<p class="rijritme-sleutel rijritme-sleutel--goed"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> '.esc_html__('Rijritme herkent de sleutel.', 'rijritme').'</p>';
+        }
+
+        if ($hint !== '') {
+            $html .= '<label><input type="checkbox" name="'.esc_attr($option).'[site_key_remove]" value="1"> '.esc_html__('Sleutel weghalen', 'rijritme').'</label>';
+        }
+
+        return $html;
     }
 
     /** @return list<array{0: string, 1: string}> code or attribute, explanation */

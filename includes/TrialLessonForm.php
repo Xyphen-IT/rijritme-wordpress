@@ -372,10 +372,10 @@ final class TrialLessonForm
         return is_string($url) && $url !== '' ? $url : home_url('/');
     }
 
-    /** Only used, hashed, for the per-visitor limit; never stored or sent. */
+    /** Hashed for the per-visitor limit; never stored. With a key it also goes to the planner (TrialLessons::send()). */
     private static function visitor(): string
     {
-        return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        return Visitor::ip();
     }
 
     /** @param array<string, mixed> $body */

@@ -27,8 +27,9 @@ Proefles aanvragen op je eigen website:
 * `[rijritme_volgende_proefles]` toont één regel, bijvoorbeeld "Eerstvolgende vrije proefles: vrijdag 11 december om 09:00", met een knop naar de pagina met het formulier. Die pagina kies je onder Rijritme → Instellingen; met `link="/proefles"` kies je een andere, met `knop="..."` een andere tekst.
 * Staat de module Proeflesplanner in Rijritme uit, dan zien bezoekers niets en zie jij als beheerder wat je moet doen.
 * Wat de bezoeker invult, gaat via je eigen WordPress-site naar Rijritme en wordt niet in WordPress bewaard.
+* Plak de sleutel van je rijschool onder Rijritme → Instellingen. Zonder sleutel tellen alle bezoekers van je site samen als één bezoeker: na 10 aanvragen op een dag kan niemand meer een proefles aanvragen. Met de sleutel stuurt de plugin ook het internetadres van de bezoeker naar Rijritme, zodat Rijritme per bezoeker telt.
 
-Onder Rijritme → Websitecheck zie je in één oogopslag of je site in orde is: koppeling met Rijritme, WordPress-updates, plugins en thema's, PHP-versie, https, back-ups, beveiliging en geplande taken. Op het dashboard staat een blok met je prijzen, de eerstvolgende vrije proefles en het belangrijkste punt om eerst te doen.
+Onder Rijritme → Websitecheck zie je in één oogopslag of je site in orde is: koppeling met Rijritme, de proefles-sleutel, WordPress-updates, plugins en thema's, PHP-versie, https, back-ups, beveiliging en geplande taken. Op het dashboard staat een blok met je prijzen, de eerstvolgende vrije proefles en het belangrijkste punt om eerst te doen.
 
 Onder de check staan aanbiedingen van Rijritme en zusterbedrijf Hostage (website-onderhoud, e-mail op je eigen domein, overstappen naar de Rijritme-website, domeinnamen). Een knop opent een formulier in een nieuw tabblad; de plugin stuurt zelf niets door. Beheer je de site voor een rijschool, dan zet je de aanbiedingen uit onder Rijritme → Instellingen.
 
@@ -41,6 +42,7 @@ De plugin haalt de prijzen op de achtergrond op (standaard elk uur) en bewaart z
 3. Vul in WordPress onder Rijritme → Instellingen het adres van je Rijritme-omgeving in en klik op Opslaan.
 4. Kopieer de korte code van een pakket en plak die in een pagina.
 5. Voor het proeflesformulier: zet in Rijritme de module *Proeflesplanner* aan, maak een pagina met `[rijritme_proefles]` en kies die pagina onder Rijritme → Instellingen.
+6. Maak in Rijritme onder Instellingen → Agenda → Proeflesplanner een sleutel (knop *Sleutel maken*), kopieer hem en plak hem in WordPress onder Rijritme → Instellingen bij *Sleutel van je rijschool*. Staat je site achter een proxy of CDN zoals Cloudflare, vink dat daar dan ook aan.
 
 Nieuwe versies verschijnen vanzelf onder Plugins (vanaf 0.2.0; de plugin kijkt twee keer per dag op GitHub). Versie 0.1.0 moet je één keer met de hand bijwerken.
 
@@ -50,6 +52,7 @@ WP-Cron draait alleen als er bezoekers zijn. Heeft je hosting een echte cron, la
 
 = 0.3.0 =
 * Proefles aanvragen op je website met `[rijritme_proefles]`, de vrije momenten in een kleine agenda met `[rijritme_agenda]`, en de eerstvolgende vrije proefles met `[rijritme_volgende_proefles]`.
+* Sleutel van je rijschool, zodat Rijritme proeflesaanvragen per bezoeker telt in plaats van voor de hele website. De websitecheck laat zien of de sleutel klopt.
 * Korte codes kopiëren met één klik onder Rijritme → Instellingen.
 * Nieuw menu Rijritme met een websitecheck en een blok op het dashboard. De instellingen staan nu onder Rijritme → Instellingen.
 * Aanbiedingen van Rijritme en Hostage, uit te zetten in de instellingen.

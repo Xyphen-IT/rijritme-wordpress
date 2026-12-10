@@ -16,9 +16,12 @@ final class Settings
     /** "always": € 75,00. "auto": € 75 for round amounts, € 74,65 otherwise. */
     public const CENTS_MODES = ['always', 'auto'];
 
-    public const DEFAULTS = ['url' => '', 'interval' => 'hourly', 'cents' => 'always', 'offers' => true, 'trial_page' => 0];
+    public const DEFAULTS = ['url' => '', 'interval' => 'hourly', 'cents' => 'always', 'offers' => true, 'trial_page' => 0, 'site_key' => '', 'behind_proxy' => false];
 
-    /** @return array{url: string, interval: string, cents: string, offers: bool, trial_page: int} */
+    /** The school's website key from Rijritme (Instellingen, Agenda, Proeflesplanner): 40 letters and digits. */
+    public const SITE_KEY_PATTERN = '/^[A-Za-z0-9]{40}$/';
+
+    /** @return array{url: string, interval: string, cents: string, offers: bool, trial_page: int, site_key: string, behind_proxy: bool} */
     public static function all(): array
     {
         $stored = get_option(self::OPTION, []);
@@ -36,6 +39,37 @@ final class Settings
     public static function trialPage(): int
     {
         return max(0, (int) self::all()['trial_page']);
+    }
+
+    public static function siteKey(): string
+    {
+        $key = (string) self::all()['site_key'];
+
+        return preg_match(self::SITE_KEY_PATTERN, $key) ? $key : '';
+    }
+
+    /** The last four characters, the only part of the key ever shown again. */
+    public static function siteKeyHint(): string
+    {
+        $key = self::siteKey();
+
+        return $key === '' ? '' : substr($key, -4);
+    }
+
+    public static function behindProxy(): bool
+    {
+        return (bool) self::all()['behind_proxy'];
+    }
+
+    /** What an admin pastes, without spaces or line breaks. Returns '' for empty input and null when it is no key. */
+    public static function normaliseSiteKey(string $raw): ?string
+    {
+        $key = (string) preg_replace('/\s+/', '', $raw);
+        if ($key === '') {
+            return '';
+        }
+
+        return preg_match(self::SITE_KEY_PATTERN, $key) ? $key : null;
     }
 
     public static function url(): string

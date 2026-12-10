@@ -101,3 +101,8 @@
         flex-wrap: wrap;
     }
 }
+
+/* Settings page: whether Rijritme accepted the key. */
+.rijritme-sleutel { display: flex; gap: .35rem; align-items: center; margin: .5rem 0; font-weight: 600; }
+.rijritme-sleutel--goed { color: #007017; }
+.rijritme-sleutel--fout { color: #b32d2e; }
