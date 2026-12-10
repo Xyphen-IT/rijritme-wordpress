@@ -1,6 +1,6 @@
-# Rijritme prijzen (WordPress-plugin)
+# Rijritme (WordPress-plugin)
 
-Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de korte codes `[rijritme_prijs]` en `[rijritme_pakketten]`. Gebruikersuitleg staat in `readme.txt`.
+Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de korte codes `[rijritme_prijs]` en `[rijritme_pakketten]`, een proeflesformulier met `[rijritme_proefles]` en `[rijritme_volgende_proefles]`, en geeft beheerders een websitecheck met aanbiedingen van Rijritme en Hostage. Gebruikersuitleg staat in `readme.txt`.
 
 ## Hoe het werkt
 
@@ -9,7 +9,21 @@ Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de 
 - `Store` bewaart de laatste goede lijst in de optie `rijritme_prices` (niet autoload, geen transient). Korte codes lezen alleen die optie. Een paginabezoek haalt alleen op als er nog nooit een lijst was, en dan hooguit eens per vijf minuten met een time-out van 3 seconden.
 - Fout of time-out: de oude lijst blijft staan. Een 404 met de JSON-melding van Rijritme betekent dat de module uit staat; dan wordt de lijst gewist. Na 7 dagen zonder verversen ziet de beheerder een melding.
 - `Updater` biedt nieuwe versies aan via de header `Update URI` (host github.com, filter `update_plugins_github.com`): het leest de laatste release van deze openbare repository, alleen een zip `rijritme-<versie>.zip` van GitHub zelf, en bewaart het antwoord 12 uur (na een fout 1 uur) in een transient.
-- Hooks: filter `rijritme_load_css` (standaard-CSS uit), actions `rijritme_purge_page_cache` en `rijritme_prices_changed`.
+- Hooks: filters `rijritme_load_css` (standaard-CSS uit), `rijritme_help_url`, `rijritme_show_offers`, actions `rijritme_purge_page_cache` en `rijritme_prices_changed`.
+
+## Proefles
+
+- `TrialLessons` praat met de proeflesplanner (fase 8, `GET`/`POST {adres}/api/v1/proefles`, contract in de Rijritme-repository: `TrialLessonController`, `docs/nl/agenda/proeflesplanner.md`). De vrije momenten blijven 2 minuten in een transient (fout: 30 seconden), de eerstvolgende 10 minuten. Een 404 met alleen `message` = module uit: bezoekers zien niets, beheerders een melding.
+- `TrialLessonForm`: zonder JavaScript post het formulier naar dezelfde pagina (`template_redirect`), daarna een 303 naar `?rijritme_proefles=<token>` met het bedankje (alleen de tekst en het moment in een transient van 10 minuten, geen persoonsgegevens). Met `assets/proefles.js` kiest de bezoeker een dag en een tijd en gaat het via de REST-route `rijritme/v1/proefles`; de GET daarvan geeft verse momenten en een verse nonce, zodat een pagina uit een paginacache werkt.
+- WordPress controleert eerst wat de planner ook controleert (zelfde Nederlandse meldingen), zodat een tikfout geen aanvraag bij de planner kost. Honeypot `website` gevuld = nep-bedankje, er gaat niets naar de planner. 422-meldingen van de planner komen per veld onder het veld.
+- Let op: de planner telt 3 aanvragen per minuut en 10 per dag per IP-adres, en alle aanvragen komen van het IP-adres van de WordPress-server. Daarom staat er per bezoeker een eigen grens van 3 per 10 minuten (gehasht IP in een transient).
+
+## Websitecheck en aanbiedingen
+
+- `SiteCheck::facts()` leest WordPress (update-transients, `wp_check_php_version()` van core, `wp_is_using_https()`, actieve plugins, cron-array); `rows()` is puur en getest. Rijen: groen, oranje, rood of onbekend; `hosting` = iets wat Hostage Website-onderhoud oplost.
+- `Offers::url($onderwerp)` = `https://platform.rijritme.nl/hulp?onderwerp=…&bron=wordpress&site=<home_url>` (filter `rijritme_help_url`), altijd in een nieuw tabblad; de plugin stuurt zelf niets. Onderwerpen: `wordpress_maintenance`, `website_migration`, `domain_registration`, `business_email`. De kaart voor e-mail staat vooraan als het beheerdersadres een gratis adres is.
+- Instelling *Aanbiedingen* (standaard aan) of filter `rijritme_show_offers`.
+- `Dashboard`: blok met prijzen, eerstvolgende proefles en het belangrijkste punt met één knop.
 
 ## Ontwikkelen
 

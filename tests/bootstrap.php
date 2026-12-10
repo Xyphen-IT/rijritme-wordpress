@@ -23,3 +23,42 @@ if (! class_exists('WP_Error')) {
         }
     }
 }
+
+if (! class_exists('WP_REST_Response')) {
+    class WP_REST_Response
+    {
+        public $data;
+
+        public $status;
+
+        public $headers = [];
+
+        public function __construct($data = null, int $status = 200)
+        {
+            $this->data = $data;
+            $this->status = $status;
+        }
+
+        public function header(string $name, string $value): void
+        {
+            $this->headers[$name] = $value;
+        }
+    }
+}
+
+if (! class_exists('WP_REST_Request')) {
+    class WP_REST_Request
+    {
+        private $params;
+
+        public function __construct(array $params = [])
+        {
+            $this->params = $params;
+        }
+
+        public function get_params(): array
+        {
+            return $this->params;
+        }
+    }
+}

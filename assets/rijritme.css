@@ -42,3 +42,179 @@
     font-size: 0.875em;
     opacity: 0.75;
 }
+
+/* Trial lesson form and next free moment. */
+.rijritme-proefles {
+    max-width: 36rem;
+    margin: 1.5rem 0;
+}
+
+.rijritme-proefles__veld {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0 0 1rem;
+}
+
+.rijritme-proefles__veld label {
+    font-weight: 600;
+}
+
+.rijritme-proefles__veld input,
+.rijritme-proefles__veld select,
+.rijritme-proefles__veld textarea {
+    font: inherit;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    max-width: 100%;
+}
+
+.rijritme-proefles__veld [aria-invalid="true"] {
+    border-color: #b32d2e;
+}
+
+.rijritme-proefles__fout {
+    color: #b32d2e;
+    font-size: 0.9em;
+}
+
+.rijritme-proefles__fout:empty {
+    display: none;
+}
+
+.rijritme-proefles__melding {
+    border: 2px solid #b32d2e;
+    color: #b32d2e;
+    background: #fff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.rijritme-proefles--klaar {
+    border: 2px solid #007017;
+    background: #fff;
+    color: #1d2327;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.rijritme-proefles__bedankt {
+    color: #007017;
+    font-weight: 600;
+}
+
+.rijritme-proefles__extra {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.rijritme-proefles__privacy {
+    font-size: 0.9em;
+    opacity: 0.85;
+}
+
+.rijritme-proefles__vinkje label {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.rijritme-proefles__vinkje input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    flex: none;
+}
+
+.rijritme-proefles__moment--kiezer > select {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+}
+
+.rijritme-proefles__moment--kiezer > label {
+    display: none;
+}
+
+.rijritme-kiezer__kop {
+    font-weight: 600;
+    margin: 0.5rem 0 0.4rem;
+}
+
+.rijritme-kiezer__dagen,
+.rijritme-kiezer__tijden {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.rijritme-kiezer__knop {
+    font: inherit;
+    min-height: 2.75rem;
+    min-width: 4.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    background: #fff;
+    color: #1d2327;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.rijritme-kiezer__dag {
+    font-weight: 600;
+}
+
+.rijritme-kiezer__knop[aria-pressed="true"] {
+    border: 2px solid currentColor;
+    color: #0057a8;
+    font-weight: 600;
+}
+
+.rijritme-kiezer__knop:focus-visible,
+.rijritme-knop:focus-visible {
+    outline: 3px solid #ffc629;
+    outline-offset: 2px;
+}
+
+.rijritme-knop {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    border-radius: 8px;
+    background: #0057a8;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rijritme-knop:hover {
+    background: #0a1f3c;
+    color: #fff;
+}
+
+.rijritme-knop[disabled] {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.rijritme-beheerder {
+    border: 2px dashed #996800;
+    color: #996800;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+}

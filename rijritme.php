@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Rijritme prijzen
+ * Plugin Name:       Rijritme
  * Plugin URI:        https://xyphen-it.nl
- * Description:       Zet de prijzen van je pakketten uit Rijritme op je website met korte codes. De prijzen worden op de achtergrond bijgewerkt en lokaal bewaard, zodat bezoekers nooit op Rijritme wachten.
+ * Description:       Zet de prijzen van je pakketten en een proeflesformulier uit Rijritme op je website met korte codes. Met een websitecheck die laat zien wat er aan je WordPress-site te doen is.
  * Version:           0.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
 define('RIJRITME_VERSION', '0.2.0');
 define('RIJRITME_FILE', __FILE__);
 
-foreach (['Settings', 'Store', 'Money', 'CachePurger', 'Refresher', 'Shortcodes', 'Admin', 'Updater', 'Plugin'] as $rijritme_class) {
+foreach (['Settings', 'Store', 'Money', 'Dates', 'CachePurger', 'Refresher', 'Shortcodes', 'TrialLessons', 'TrialLessonForm', 'SiteCheck', 'Offers', 'Dashboard', 'Admin', 'Updater', 'Plugin'] as $rijritme_class) {
     require_once __DIR__.'/includes/'.$rijritme_class.'.php';
 }
 unset($rijritme_class);

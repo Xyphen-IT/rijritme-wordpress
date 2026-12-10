@@ -8,21 +8,34 @@ final class Settings
 
     public const ENDPOINT_PATH = '/api/v1/prijzen';
 
+    public const TRIAL_PATH = '/api/v1/proefles';
+
     /** WP-Cron schedules offered in the settings; hourly keeps a price change within the hour. */
     public const INTERVALS = ['hourly', 'twicedaily', 'daily'];
 
     /** "always": € 75,00. "auto": € 75 for round amounts, € 74,65 otherwise. */
     public const CENTS_MODES = ['always', 'auto'];
 
-    /** @return array{url: string, interval: string, cents: string} */
+    public const DEFAULTS = ['url' => '', 'interval' => 'hourly', 'cents' => 'always', 'offers' => true, 'trial_page' => 0];
+
+    /** @return array{url: string, interval: string, cents: string, offers: bool, trial_page: int} */
     public static function all(): array
     {
         $stored = get_option(self::OPTION, []);
 
-        return array_merge(
-            ['url' => '', 'interval' => 'hourly', 'cents' => 'always'],
-            is_array($stored) ? $stored : []
-        );
+        return array_merge(self::DEFAULTS, is_array($stored) ? $stored : []);
+    }
+
+    /** Web builders can hide the offers of Rijritme and Hostage; shown by default. */
+    public static function showOffers(): bool
+    {
+        return (bool) apply_filters('rijritme_show_offers', (bool) self::all()['offers']);
+    }
+
+    /** The page that holds [rijritme_proefles]; 0 when not chosen. */
+    public static function trialPage(): int
+    {
+        return max(0, (int) self::all()['trial_page']);
     }
 
     public static function url(): string
@@ -49,6 +62,13 @@ final class Settings
         $url = self::url();
 
         return $url === '' ? '' : $url.self::ENDPOINT_PATH;
+    }
+
+    public static function trialEndpoint(): string
+    {
+        $url = self::url();
+
+        return $url === '' ? '' : $url.self::TRIAL_PATH;
     }
 
     /**

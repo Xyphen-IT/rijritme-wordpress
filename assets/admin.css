@@ -1,0 +1,103 @@
+/* Websitecheck and dashboard widget: white rows with a coloured border, text and icon; never tinted tiles. */
+.rijritme-check {
+    max-width: 60rem;
+}
+
+.rijritme-rijen {
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rijritme-rij {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    background: #fff;
+    border: 2px solid #8c8f94;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin: 0 0 0.5rem;
+    color: #1d2327;
+}
+
+.rijritme-rij .dashicons {
+    flex: none;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.rijritme-rij__tekst {
+    flex: 1;
+    line-height: 1.5;
+}
+
+.rijritme-rij__status {
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+.rijritme-rij__knop {
+    flex: none;
+}
+
+.rijritme-rij--good { border-color: #00a32a; }
+.rijritme-rij--good .dashicons,
+.rijritme-rij--good .rijritme-rij__status { color: #007017; }
+
+.rijritme-rij--warning { border-color: #dba617; }
+.rijritme-rij--warning .dashicons,
+.rijritme-rij--warning .rijritme-rij__status { color: #996800; }
+
+.rijritme-rij--bad { border-color: #d63638; }
+.rijritme-rij--bad .dashicons,
+.rijritme-rij--bad .rijritme-rij__status { color: #b32d2e; }
+
+.rijritme-rij--unknown .dashicons,
+.rijritme-rij--unknown .rijritme-rij__status { color: #50575e; }
+
+.rijritme-rijen--klein .rijritme-rij {
+    padding: 0.5rem 0.75rem;
+    border-width: 1px;
+}
+
+.rijritme-aanbiedingen {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    margin-top: 2rem;
+}
+
+.rijritme-aanbod {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+}
+
+.rijritme-aanbod h2 {
+    margin-top: 0.25rem;
+    font-size: 1.2em;
+}
+
+.rijritme-aanbod--uitgelicht {
+    border: 3px solid #0057a8;
+    grid-column: 1 / -1;
+}
+
+.rijritme-aanbod-regel {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.rijritme-check__voetnoot {
+    color: #50575e;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .rijritme-rij {
+        flex-wrap: wrap;
+    }
+}
