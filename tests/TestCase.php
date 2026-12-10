@@ -90,6 +90,9 @@ abstract class TestCase extends BaseTestCase
             return array_shift($this->responses) ?? new \WP_Error('none', 'no response queued');
         });
         Functions\when('wp_json_encode')->alias('json_encode');
+        Functions\when('wp_date')->alias(function ($format, $timestamp = null) {
+            return gmdate($format, $timestamp ?? time());
+        });
         Functions\when('wp_hash')->alias('md5');
         Functions\when('home_url')->alias(function ($path = '') {
             return 'https://rijschooldevaart.example'.$path;

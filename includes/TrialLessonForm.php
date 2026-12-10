@@ -47,6 +47,7 @@ final class TrialLessonForm
     {
         add_shortcode(self::FORM, [self::class, 'form']);
         add_shortcode(self::NEXT, [self::class, 'next']);
+        Agenda::register();
     }
 
     public static function resetForTests(): void
@@ -111,8 +112,13 @@ final class TrialLessonForm
         ]);
     }
 
-    /** Fresh moments and a fresh nonce, so a page from a page cache still works. */
-    public static function restOffer(): \WP_REST_Response
+    /**
+     * Fresh moments and a fresh nonce, so a page from a page cache still works. With agenda=1 also the
+     * calendar's markup, rendered with the same options as on the page.
+     *
+     * @param \WP_REST_Request|null $request
+     */
+    public static function restOffer($request = null): \WP_REST_Response
     {
         $offer = TrialLessons::offer();
         $next = TrialLessons::next();
@@ -121,6 +127,13 @@ final class TrialLessonForm
         if ($offer['state'] === TrialLessons::STATE_OK) {
             $body['days'] = TrialLessons::days($offer['data']);
             $body['next'] = $next['slot'] === null ? null : Dates::moment($next['slot']['date'], $next['slot']['time']);
+
+            $params = $request !== null ? (array) $request->get_params() : [];
+            if (! empty($params['agenda'])) {
+                $mode = ($params['modus'] ?? '') === Agenda::MODE_FORM ? Agenda::MODE_FORM : Agenda::MODE_STANDALONE;
+                $link = is_string($params['link'] ?? null) ? (string) wp_validate_redirect(esc_url_raw($params['link']), '') : '';
+                $body['agenda'] = Agenda::render($offer['data'], $mode, Agenda::days((string) ($params['dagen'] ?? '')), Agenda::isOn((string) ($params['compact'] ?? '')), $link, Agenda::today());
+            }
         }
 
         return self::rest($body, 200);
@@ -162,7 +175,7 @@ final class TrialLessonForm
         self::enqueue(true);
 
         if ($days === [] || $data['lesson_types'] === []) {
-            return '<div id="rijritme-proefles" class="rijritme-proefles"><p>'.esc_html__('Er zijn op dit moment geen vrije momenten voor een proefles. Neem contact op met de rijschool.', 'rijritme').'</p></div>';
+            return '<div id="rijritme-proefles" class="rijritme-proefles"><p>'.esc_html(Agenda::emptyText()).'</p></div>';
         }
 
         return self::renderForm($data, $days, (string) $atts['knop']);
@@ -184,7 +197,7 @@ final class TrialLessonForm
         self::enqueue(true);
         $link = trim((string) $atts['link']);
         if ($link === '' && Settings::trialPage() > 0) {
-            $link = (string) get_permalink(Settings::trialPage());
+            $link = Agenda::momentUrl((string) get_permalink(Settings::trialPage()), $next['slot']['start']);
         }
 
         $html = '<p class="rijritme-volgende-proefles" data-rijritme-rest="'.esc_url(rest_url(self::REST_NAMESPACE.self::REST_ROUTE)).'">';
@@ -205,6 +218,9 @@ final class TrialLessonForm
         $result = self::$result;
         $errors = $result['errors'] ?? [];
         $old = self::$old;
+        if (! isset($old['start'])) {
+            $old['start'] = Agenda::requestedMoment($data);
+        }
         $types = $data['lesson_types'];
         $school = $data['school'] !== '' ? $data['school'] : __('de rijschool', 'rijritme');
 
@@ -235,7 +251,8 @@ final class TrialLessonForm
             }
             $moments .= '</optgroup>';
         }
-        $html .= self::field('start', __('Moment', 'rijritme'), '<select id="rijritme-start" name="start" required%s>'.$moments.'</select>', $errors, 'rijritme-proefles__moment');
+        $agenda = Agenda::render($data, Agenda::MODE_FORM, Agenda::DEFAULT_DAYS, false, '', Agenda::today());
+        $html .= self::field('start', __('Moment', 'rijritme'), '<select id="rijritme-start" name="start" required%s>'.$moments.'</select>', $errors, 'rijritme-proefles__moment', $agenda);
 
         $inputs = [
             'first_name' => [__('Voornaam', 'rijritme'), 'text', 'given-name', 100],
@@ -275,16 +292,23 @@ final class TrialLessonForm
     }
 
     /** @param array<string, string> $errors */
-    private static function field(string $name, string $label, string $control, array $errors, string $class = ''): string
+    /**
+     * $control holds "%s" in its opening tag for the aria attributes; only that first one is replaced, so a
+     * "%" the visitor typed cannot break the form.
+     *
+     * @param string $extra trusted markup placed after the control (the calendar)
+     */
+    private static function field(string $name, string $label, string $control, array $errors, string $class = '', string $extra = ''): string
     {
         $error = $errors[$name] ?? '';
         $describedBy = ' aria-describedby="rijritme-'.$name.'-fout"'.($error !== '' ? ' aria-invalid="true"' : '');
 
-        return '<p class="rijritme-proefles__veld'.($class !== '' ? ' '.$class : '').'" data-veld="'.esc_attr($name).'">'
+        return '<div class="rijritme-proefles__veld'.($class !== '' ? ' '.$class : '').'" data-veld="'.esc_attr($name).'">'
             .'<label for="rijritme-'.$name.'">'.esc_html($label).'</label>'
-            .sprintf($control, $describedBy)
+            .substr_replace($control, $describedBy, (int) strpos($control, '%s'), 2)
+            .$extra
             .'<span id="rijritme-'.$name.'-fout" class="rijritme-proefles__fout">'.esc_html($error).'</span>'
-            .'</p>';
+            .'</div>';
     }
 
     private static function checkbox(string $name, string $label, bool $checked): string
@@ -298,7 +322,7 @@ final class TrialLessonForm
     }
 
     /** Visitors see nothing when the planner is off or not linked; admins see why. */
-    private static function unavailable(string $state, bool $inline = false): string
+    public static function unavailable(string $state, bool $inline = false): string
     {
         if ($state === TrialLessons::STATE_ERROR) {
             return '<div id="rijritme-proefles" class="rijritme-proefles"><p>'.esc_html__('Een proefles aanvragen lukt nu even niet. Probeer het later opnieuw of neem contact op met de rijschool.', 'rijritme').'</p></div>';
@@ -330,7 +354,7 @@ final class TrialLessonForm
         return is_array($done) && isset($done['message'], $done['moment']) ? $done : null;
     }
 
-    private static function enqueue(bool $script): void
+    public static function enqueue(bool $script): void
     {
         if (apply_filters('rijritme_load_css', true)) {
             wp_enqueue_style('rijritme', plugins_url('assets/rijritme.css', RIJRITME_FILE), [], RIJRITME_VERSION);

@@ -1,6 +1,6 @@
 # Rijritme (WordPress-plugin)
 
-Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de korte codes `[rijritme_prijs]` en `[rijritme_pakketten]`, een proeflesformulier met `[rijritme_proefles]` en `[rijritme_volgende_proefles]`, en geeft beheerders een websitecheck met aanbiedingen van Rijritme en Hostage. Gebruikersuitleg staat in `readme.txt`.
+Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de korte codes `[rijritme_prijs]` en `[rijritme_pakketten]`, een proeflesformulier met `[rijritme_proefles]`, `[rijritme_agenda]` en `[rijritme_volgende_proefles]`, en geeft beheerders een websitecheck met aanbiedingen van Rijritme en Hostage. Gebruikersuitleg staat in `readme.txt`.
 
 ## Hoe het werkt
 
@@ -15,6 +15,7 @@ Zet de prijzen van rijschoolpakketten uit Rijritme op een WordPress-site met de 
 
 - `TrialLessons` praat met de proeflesplanner (fase 8, `GET`/`POST {adres}/api/v1/proefles`, contract in de Rijritme-repository: `TrialLessonController`, `docs/nl/agenda/proeflesplanner.md`). De vrije momenten blijven 2 minuten in een transient (fout: 30 seconden), de eerstvolgende 10 minuten. Een 404 met alleen `message` = module uit: bezoekers zien niets, beheerders een melding.
 - `TrialLessonForm`: zonder JavaScript post het formulier naar dezelfde pagina (`template_redirect`), daarna een 303 naar `?rijritme_proefles=<token>` met het bedankje (alleen de tekst en het moment in een transient van 10 minuten, geen persoonsgegevens). Met `assets/proefles.js` kiest de bezoeker een dag en een tijd en gaat het via de REST-route `rijritme/v1/proefles`; de GET daarvan geeft verse momenten en een verse nonce, zodat een pagina uit een paginacache werkt.
+- `Agenda` (`[rijritme_agenda dagen="14" link="" compact="1"]`) is ook de momentkiezer in het formulier: één component. `model()` is puur (weken vanaf de maandag van vandaag tot vandaag + `dagen`, zondag alleen als er een moment op zondag valt, twee weken zichtbaar of één met `compact`, `max_start` voor Vorige/Volgende week). `render()` maakt het raster (verborgen tot het script het toont) en, los op een pagina, een lijst met per dag de tijden als links naar het formulier met `?rijritme_moment=<start>`; het formulier kiest dat moment voor als het nog aangeboden wordt. De REST-GET met `agenda=1` (plus `modus`, `dagen`, `compact`, `link`, alleen eigen site) geeft verse markup voor gecachte pagina's. Alleen momenten, geen andere gegevens uit de planner. Geen contactgegevens van de school bekend: de lege toestand is één zin.
 - WordPress controleert eerst wat de planner ook controleert (zelfde Nederlandse meldingen), zodat een tikfout geen aanvraag bij de planner kost. Honeypot `website` gevuld = nep-bedankje, er gaat niets naar de planner. 422-meldingen van de planner komen per veld onder het veld.
 - Let op: de planner telt 3 aanvragen per minuut en 10 per dag per IP-adres, en alle aanvragen komen van het IP-adres van de WordPress-server. Daarom staat er per bezoeker een eigen grens van 3 per 10 minuten (gehasht IP in een transient).
 

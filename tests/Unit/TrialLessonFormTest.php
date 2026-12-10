@@ -141,7 +141,7 @@ class TrialLessonFormTest extends TestCase
         $html = TrialLessonForm::next([]);
 
         $this->assertStringContainsString('Eerstvolgende vrije proefles: <strong class="rijritme-volgende-proefles__moment">'.Dates::moment($this->slot(1, '10:00')['date'], '10:00').'</strong>', $html);
-        $this->assertStringContainsString('href="https://rijschooldevaart.example/?page_id=12">Plan je proefles</a>', $html);
+        $this->assertStringContainsString('href="https://rijschooldevaart.example/?page_id=12&rijritme_moment='.rawurlencode($this->slot(1, '10:00')['start']).'#rijritme-proefles">Plan je proefles</a>', $html, 'the button preselects that moment');
         $this->assertStringContainsString('href="https://rijschooldevaart.example/proefles">Boek nu</a>', TrialLessonForm::next(['link' => 'https://rijschooldevaart.example/proefles', 'knop' => 'Boek nu']));
     }
 

@@ -63,6 +63,9 @@ final class Admin
         if (in_array($hook, ['index.php', 'toplevel_page_'.self::CHECK_PAGE], true) || strpos((string) $hook, self::SETTINGS_PAGE) !== false) {
             wp_enqueue_style('rijritme-admin', plugins_url('assets/admin.css', RIJRITME_FILE), [], RIJRITME_VERSION);
         }
+        if (strpos((string) $hook, self::SETTINGS_PAGE) !== false) {
+            wp_enqueue_script('rijritme-admin', plugins_url('assets/admin.js', RIJRITME_FILE), [], RIJRITME_VERSION, true);
+        }
     }
 
     public static function registerSetting(): void
@@ -289,19 +292,36 @@ final class Admin
             <?php } ?>
 
             <h2><?php echo esc_html__('Zo gebruik je de korte codes', 'rijritme'); ?></h2>
-            <table class="widefat striped" style="max-width:64rem">
+            <p><?php echo esc_html__('Kopieer een korte code en plak die in een pagina. Achter een code kun je extra keuzes zetten, zoals in de voorbeelden.', 'rijritme'); ?></p>
+            <table class="widefat striped rijritme-codes" style="max-width:64rem">
                 <tbody>
-                    <tr><td><code>[rijritme_prijs pakket="startpakket"]</code></td><td><?php echo esc_html__('De prijs van één pakket, inclusief btw.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>veld="uurtarief"</code></td><td><?php echo esc_html__('Ook mogelijk: uren, cbr (examenkosten), naam, omschrijving. Standaard: totaal.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>centen="nee"</code></td><td><?php echo esc_html__('Laat ,00 weg bij een rond bedrag; centen="ja" toont ze altijd.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>standaard="op aanvraag"</code></td><td><?php echo esc_html__('Deze tekst verschijnt als er geen prijs is, bijvoorbeeld als het pakket niet meer op de website staat.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>[rijritme_pakketten]</code></td><td><?php echo esc_html__('Alle pakketten als kaarten, in de volgorde uit Rijritme. Met pakketten="proefles,startpakket" kies je welke en in welke volgorde; kop="h2" bepaalt de koptekst; uurtarief="nee" verbergt het uurtarief.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>[rijritme_proefles]</code></td><td><?php echo esc_html__('Het formulier waarmee een bezoeker een proefles aanvraagt. Zet in Rijritme de module Proeflesplanner aan. Staat die uit, dan zien bezoekers niets.', 'rijritme'); ?></td></tr>
-                    <tr><td><code>[rijritme_volgende_proefles]</code></td><td><?php echo esc_html__('Eén regel met de eerstvolgende vrije proefles en een knop naar de pagina met het formulier. Met link="/proefles" kies je een andere pagina, met knop="..." een andere tekst op de knop.', 'rijritme'); ?></td></tr>
+                    <?php foreach (self::shortcodeHelp() as [$code, $explanation]) { ?>
+                        <tr>
+                            <td><code><?php echo esc_html($code); ?></code></td>
+                            <td><?php echo esc_html($explanation); ?></td>
+                            <td><?php if ($code[0] === '[') { ?><button type="button" class="button rijritme-kopieer" data-code="<?php echo esc_attr($code); ?>"><?php echo esc_html__('Kopiëren', 'rijritme'); ?></button><?php } ?></td>
+                        </tr>
+                    <?php } ?>
                 </tbody>
             </table>
+            <p class="screen-reader-text" aria-live="polite" id="rijritme-kopieer-status"></p>
         </div>
         <?php
+    }
+
+    /** @return list<array{0: string, 1: string}> code or attribute, explanation */
+    public static function shortcodeHelp(): array
+    {
+        return [
+            ['[rijritme_prijs pakket="startpakket"]', __('De prijs van één pakket, inclusief btw.', 'rijritme')],
+            ['veld="uurtarief"', __('Ook mogelijk: uren, cbr (examenkosten), naam, omschrijving. Standaard: totaal.', 'rijritme')],
+            ['centen="nee"', __('Laat ,00 weg bij een rond bedrag; centen="ja" toont ze altijd.', 'rijritme')],
+            ['standaard="op aanvraag"', __('Deze tekst verschijnt als er geen prijs is, bijvoorbeeld als het pakket niet meer op de website staat.', 'rijritme')],
+            ['[rijritme_pakketten]', __('Alle pakketten als kaarten, in de volgorde uit Rijritme. Met pakketten="proefles,startpakket" kies je welke en in welke volgorde; kop="h2" bepaalt de koptekst; uurtarief="nee" verbergt het uurtarief.', 'rijritme')],
+            ['[rijritme_proefles]', __('Het formulier waarmee een bezoeker een proefles aanvraagt. De bezoeker kiest een dag en een tijd in een kleine agenda. Zet in Rijritme de module Proeflesplanner aan. Staat die uit, dan zien bezoekers niets.', 'rijritme')],
+            ['[rijritme_agenda]', __('Een kleine agenda met de vrije proeflessen van de komende twee weken. Een klik op een tijd opent het formulier met dat moment al gekozen. Met dagen="7" toon je minder dagen, met compact="1" één week tegelijk, met link="/proefles" kies je een andere pagina.', 'rijritme')],
+            ['[rijritme_volgende_proefles]', __('Eén regel met de eerstvolgende vrije proefles en een knop naar de pagina met het formulier. Met link="/proefles" kies je een andere pagina, met knop="..." een andere tekst op de knop.', 'rijritme')],
+        ];
     }
 
     /** Websitecheck: green, orange or red rows, and the offers under (or, when something needs attention, above) them. */

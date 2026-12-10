@@ -143,45 +143,9 @@
     display: none;
 }
 
-.rijritme-kiezer__kop {
-    font-weight: 600;
-    margin: 0.5rem 0 0.4rem;
-}
-
-.rijritme-kiezer__dagen,
-.rijritme-kiezer__tijden {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.rijritme-kiezer__knop {
-    font: inherit;
-    min-height: 2.75rem;
-    min-width: 4.5rem;
-    padding: 0.4rem 0.75rem;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-    border-radius: 8px;
-    background: #fff;
-    color: #1d2327;
-    cursor: pointer;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.2;
-}
-
-.rijritme-kiezer__dag {
-    font-weight: 600;
-}
-
-.rijritme-kiezer__knop[aria-pressed="true"] {
-    border: 2px solid currentColor;
-    color: #0057a8;
-    font-weight: 600;
-}
-
-.rijritme-kiezer__knop:focus-visible,
+.rijritme-agenda__dag:focus-visible,
+.rijritme-agenda__tijd:focus-visible,
+.rijritme-agenda__knop:focus-visible,
 .rijritme-knop:focus-visible {
     outline: 3px solid #ffc629;
     outline-offset: 2px;
@@ -217,4 +181,187 @@
     background: #fff;
     padding: 0.5rem 0.75rem;
     border-radius: 8px;
+}
+
+/*
+ * Calendar of free moments. The accent follows --rijritme-accent (default bordblauw); set it to the school
+ * colour in the theme, as long as it stays readable on white. Never tinted tiles: white with a coloured border.
+ */
+.rijritme-agenda {
+    --rijritme-accent: #0057a8;
+    max-width: 36rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.rijritme-agenda__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+}
+
+.rijritme-agenda__knop {
+    font: inherit;
+    font-size: 0.9em;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    background: #fff;
+    color: #1d2327;
+    cursor: pointer;
+}
+
+.rijritme-agenda__knop[disabled] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.rijritme-agenda__koppen,
+.rijritme-agenda__week {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.3rem;
+}
+
+.rijritme-agenda--zondag .rijritme-agenda__koppen,
+.rijritme-agenda--zondag .rijritme-agenda__week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.rijritme-agenda__week {
+    margin: 0 0 0.3rem;
+}
+
+.rijritme-agenda__week[hidden] {
+    display: none;
+}
+
+.rijritme-agenda__koppen span {
+    text-align: center;
+    font-size: 0.8em;
+    font-weight: 600;
+    opacity: 0.75;
+    padding: 0.2rem 0;
+}
+
+.rijritme-agenda__dag {
+    position: relative;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: 1.25;
+    min-height: 3.25rem;
+    padding: 0.3rem 0.15rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    background: #fff;
+    color: #50575e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* "14 dec" wraps to two lines in narrow cells instead of being cut off. */
+.rijritme-agenda__datum {
+    overflow-wrap: normal;
+}
+
+.rijritme-agenda__aantal {
+    font-size: 0.9em;
+}
+
+.rijritme-agenda__dag--vrij {
+    border: 2px solid var(--rijritme-accent);
+    color: var(--rijritme-accent);
+    cursor: pointer;
+}
+
+.rijritme-agenda__dag--vrij .rijritme-agenda__aantal {
+    font-weight: 700;
+}
+
+.rijritme-agenda__dag--vrij[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--rijritme-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.rijritme-agenda__dag--geen {
+    border-style: dashed;
+    color: #646970;
+}
+
+.rijritme-agenda__dag--voorbij {
+    border-color: transparent;
+    color: #8c8f94;
+    opacity: 0.6;
+}
+
+/* Today: a solid dark border and a bold date; the word "vandaag" is for screen readers (in the label). */
+.rijritme-agenda__dag--vandaag {
+    border: 2px solid #1d2327;
+    opacity: 1;
+}
+
+.rijritme-agenda__dag--vandaag .rijritme-agenda__datum {
+    font-weight: 700;
+    color: #1d2327;
+}
+
+.rijritme-agenda__vandaag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.rijritme-agenda__hint {
+    font-size: 0.9em;
+    opacity: 0.8;
+    margin: 0.5rem 0;
+}
+
+.rijritme-agenda__dagkop {
+    font-weight: 600;
+    margin: 0.75rem 0 0.4rem;
+}
+
+.rijritme-agenda__tijden ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rijritme-agenda__tijd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    min-height: 2.75rem;
+    min-width: 4.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--rijritme-accent);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--rijritme-accent);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rijritme-agenda__tijd[aria-pressed="true"] {
+    border-width: 2px;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--rijritme-accent);
+}
+
+.rijritme-agenda__lijst p {
+    margin: 0 0 0.5rem;
 }

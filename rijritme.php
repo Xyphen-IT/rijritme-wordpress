@@ -21,7 +21,7 @@ if (! defined('ABSPATH')) {
 define('RIJRITME_VERSION', '0.3.0');
 define('RIJRITME_FILE', __FILE__);
 
-foreach (['Settings', 'Store', 'Money', 'Dates', 'CachePurger', 'Refresher', 'Shortcodes', 'TrialLessons', 'TrialLessonForm', 'SiteCheck', 'Offers', 'Dashboard', 'Admin', 'Updater', 'Plugin'] as $rijritme_class) {
+foreach (['Settings', 'Store', 'Money', 'Dates', 'CachePurger', 'Refresher', 'Shortcodes', 'TrialLessons', 'TrialLessonForm', 'Agenda', 'SiteCheck', 'Offers', 'Dashboard', 'Admin', 'Updater', 'Plugin'] as $rijritme_class) {
     require_once __DIR__.'/includes/'.$rijritme_class.'.php';
 }
 unset($rijritme_class);

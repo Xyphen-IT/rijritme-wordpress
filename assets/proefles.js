@@ -1,6 +1,12 @@
-/* Trial lesson form: pick a day, then a time; send without leaving the page. Without this script the form still works. */
+/*
+ * Trial lessons: the calendar of free moments ([rijritme_agenda], also the moment picker inside
+ * [rijritme_proefles]) and sending the form without leaving the page. Without this script the calendar is a
+ * list of links and the form a normal form with a select.
+ */
 (function () {
     'use strict';
+
+    var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
     function el(tag, attrs, text) {
         var node = document.createElement(tag);
@@ -9,70 +15,19 @@
         return node;
     }
 
-    function getOffer(url) {
-        return fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit' })
+    function withQuery(url, params) {
+        var query = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+        return url + (url.indexOf('?') === -1 ? '?' : '&') + query;
+    }
+
+    function getOffer(url, params) {
+        return fetch(params ? withQuery(url, params) : url, { headers: { Accept: 'application/json' }, credentials: 'omit' })
             .then(function (response) { return response.ok ? response.json() : null; })
             .catch(function () { return null; });
     }
 
-    function fillMoments(select, days) {
-        var chosen = select.value;
-        while (select.options.length > 1) { select.remove(1); }
-        Array.prototype.slice.call(select.querySelectorAll('optgroup')).forEach(function (group) { group.remove(); });
-        days.forEach(function (day) {
-            var group = el('optgroup', { label: day.label.charAt(0).toUpperCase() + day.label.slice(1) });
-            day.slots.forEach(function (slot) {
-                var option = el('option', { value: slot.start, 'data-date': day.date }, day.label + ' om ' + slot.time);
-                if (slot.start === chosen) { option.selected = true; }
-                group.appendChild(option);
-            });
-            select.appendChild(group);
-        });
-    }
-
-    function buildPicker(form, select) {
-        var field = form.querySelector('.rijritme-proefles__moment');
-        var old = form.querySelector('.rijritme-kiezer');
-        if (old) { old.remove(); }
-        var picker = el('div', { class: 'rijritme-kiezer' });
-        var dayRow = el('div', { class: 'rijritme-kiezer__dagen', role: 'group', 'aria-label': 'Kies een dag' });
-        var timeRow = el('div', { class: 'rijritme-kiezer__tijden', role: 'group', 'aria-label': 'Kies een tijd' });
-        var groups = Array.prototype.slice.call(select.querySelectorAll('optgroup'));
-
-        function showTimes(group, dayButton) {
-            Array.prototype.forEach.call(dayRow.children, function (b) { b.setAttribute('aria-pressed', b === dayButton ? 'true' : 'false'); });
-            timeRow.textContent = '';
-            Array.prototype.forEach.call(group.querySelectorAll('option'), function (option) {
-                var time = option.textContent.split(' om ').pop();
-                var button = el('button', { type: 'button', class: 'rijritme-kiezer__knop', 'aria-pressed': option.selected ? 'true' : 'false' }, time);
-                button.addEventListener('click', function () {
-                    select.value = option.value;
-                    Array.prototype.forEach.call(timeRow.children, function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
-                    clearError(form, 'start');
-                });
-                timeRow.appendChild(button);
-            });
-        }
-
-        groups.forEach(function (group, index) {
-            var label = group.label.split(' ');
-            var button = el('button', { type: 'button', class: 'rijritme-kiezer__knop', 'aria-pressed': 'false' });
-            button.appendChild(el('span', { class: 'rijritme-kiezer__dag' }, label[0]));
-            button.appendChild(el('span', {}, label.slice(1).join(' ')));
-            button.addEventListener('click', function () {
-                if (select.selectedOptions[0] && select.selectedOptions[0].parentNode !== group) { select.value = ''; }
-                showTimes(group, button);
-            });
-            dayRow.appendChild(button);
-            if (group.querySelector('option:checked') || (index === 0 && !select.value)) { showTimes(group, button); }
-        });
-
-        picker.appendChild(el('p', { class: 'rijritme-kiezer__kop' }, 'Kies een dag'));
-        picker.appendChild(dayRow);
-        picker.appendChild(el('p', { class: 'rijritme-kiezer__kop' }, 'Kies een tijd'));
-        picker.appendChild(timeRow);
-        field.appendChild(picker);
-        field.classList.add('rijritme-proefles__moment--kiezer');
+    function formFor(agenda) {
+        return agenda.closest('form.rijritme-proefles') || document.querySelector('form.rijritme-proefles');
     }
 
     function clearError(form, name) {
@@ -83,36 +38,162 @@
         if (control) { control.removeAttribute('aria-invalid'); }
     }
 
+    /* The calendar: week window, day buttons, the chosen day's times in a live region. */
+    function setupAgenda(agenda) {
+        var grid = agenda.querySelector('.rijritme-agenda__raster');
+        if (!grid) { return; }
+        var list = agenda.querySelector('.rijritme-agenda__lijst');
+        var times = agenda.querySelector('.rijritme-agenda__tijden');
+        var hint = agenda.querySelector('.rijritme-agenda__hint');
+        var weeks = agenda.querySelectorAll('.rijritme-agenda__week');
+        var prev = agenda.querySelector('[data-nav="vorige"]');
+        var next = agenda.querySelector('[data-nav="volgende"]');
+        var visible = parseInt(agenda.getAttribute('data-zichtbaar'), 10) || 2;
+        var maxStart = parseInt(agenda.getAttribute('data-max-start'), 10) || 0;
+        var start = parseInt(agenda.getAttribute('data-start'), 10) || 0;
+        var form = formFor(agenda);
+        var select = form ? form.querySelector('select[name="start"]') : null;
+
+        grid.hidden = false;
+        if (list) { list.hidden = true; }
+        if (select && agenda.getAttribute('data-modus') === 'formulier') {
+            select.closest('.rijritme-proefles__moment').classList.add('rijritme-proefles__moment--kiezer');
+        }
+
+        function showWeeks(first) {
+            start = Math.max(0, Math.min(maxStart, first));
+            each(weeks, function (week) {
+                var index = parseInt(week.getAttribute('data-week'), 10);
+                week.hidden = index < start || index >= start + visible;
+            });
+            prev.disabled = start <= 0;
+            next.disabled = start >= maxStart;
+        }
+
+        function pressTime(value) {
+            each(times.querySelectorAll('.rijritme-agenda__tijd'), function (b) {
+                if (b.tagName === 'BUTTON') { b.setAttribute('aria-pressed', b.getAttribute('data-start') === value ? 'true' : 'false'); }
+            });
+        }
+
+        function chooseDay(date) {
+            each(agenda.querySelectorAll('.rijritme-agenda__dag[data-date]'), function (b) {
+                b.setAttribute('aria-pressed', b.getAttribute('data-date') === date ? 'true' : 'false');
+            });
+            var source = agenda.querySelector('.rijritme-agenda__dagtijden[data-date="' + date + '"]');
+            times.textContent = '';
+            if (!source) { return; }
+            each(source.children, function (child) { times.appendChild(child.cloneNode(true)); });
+            if (hint) { hint.hidden = true; }
+            if (select) { pressTime(select.value); }
+        }
+
+        prev.addEventListener('click', function () { showWeeks(start - 1); });
+        next.addEventListener('click', function () { showWeeks(start + 1); });
+
+        each(agenda.querySelectorAll('.rijritme-agenda__dag[data-date]'), function (button) {
+            button.addEventListener('click', function () { chooseDay(button.getAttribute('data-date')); });
+        });
+
+        times.addEventListener('click', function (event) {
+            var target = event.target.closest('.rijritme-agenda__tijd');
+            if (!target || !select) { return; }
+            var option = select.querySelector('option[value="' + target.getAttribute('data-start') + '"]');
+            if (!option) { return; }
+            event.preventDefault();
+            select.value = option.value;
+            pressTime(option.value);
+            select.dispatchEvent(new Event('change'));
+            clearError(form, 'start');
+            if (!agenda.closest('form')) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+
+        // A moment that is already chosen (from the address, after an error or in another calendar) opens its day.
+        function followSelect() {
+            var chosen = select && select.value ? select.value.slice(0, 10) : '';
+            var day = chosen ? agenda.querySelector('.rijritme-agenda__dag[data-date="' + chosen + '"]') : null;
+            if (!day) { return false; }
+            var index = parseInt(day.closest('.rijritme-agenda__week').getAttribute('data-week'), 10);
+            showWeeks(index < start || index >= start + visible ? index : start);
+            chooseDay(chosen);
+            return true;
+        }
+
+        if (!followSelect()) { showWeeks(start); }
+        if (select && agenda.closest('form')) {
+            if (select.rijritmeFollow) { select.removeEventListener('change', select.rijritmeFollow); }
+            select.rijritmeFollow = followSelect;
+            select.addEventListener('change', followSelect);
+        }
+    }
+
+    /* Fetch fresh markup (pages may come from a cache) and set the calendar up again. */
+    function refreshAgenda(agenda, offerParams) {
+        return getOffer(agenda.getAttribute('data-rijritme-rest'), Object.assign({
+            agenda: 1,
+            modus: agenda.getAttribute('data-modus'),
+            dagen: agenda.getAttribute('data-dagen'),
+            compact: agenda.getAttribute('data-compact'),
+            link: agenda.getAttribute('data-link') || ''
+        }, offerParams || {})).then(function (offer) {
+            if (!offer || offer.state !== 'ok' || !offer.agenda) {
+                if (offer && offer.state === 'off') { agenda.hidden = true; }
+                return { offer: offer, agenda: agenda };
+            }
+            var holder = el('div');
+            holder.innerHTML = offer.agenda;
+            var fresh = holder.firstElementChild;
+            agenda.replaceWith(fresh);
+            return { offer: offer, agenda: fresh };
+        });
+    }
+
+    function fillMoments(select, days) {
+        var chosen = select.value;
+        each(select.querySelectorAll('optgroup'), function (group) { group.remove(); });
+        days.forEach(function (day) {
+            var group = el('optgroup', { label: day.label.charAt(0).toUpperCase() + day.label.slice(1) });
+            day.slots.forEach(function (slot) {
+                var option = el('option', { value: slot.start }, day.label + ' om ' + slot.time);
+                if (slot.start === chosen) { option.selected = true; }
+                group.appendChild(option);
+            });
+            select.appendChild(group);
+        });
+    }
+
     function showResult(form, result) {
         var notice = form.querySelector('.rijritme-proefles__melding');
-        Array.prototype.forEach.call(form.querySelectorAll('[data-veld]'), function (field) { clearError(form, field.getAttribute('data-veld')); });
-        var first = null;
+        each(form.querySelectorAll('[data-veld]'), function (field) { clearError(form, field.getAttribute('data-veld')); });
         Object.keys(result.errors || {}).forEach(function (name) {
             var field = form.querySelector('[data-veld="' + name + '"]');
             if (!field) { return; }
             field.querySelector('.rijritme-proefles__fout').textContent = result.errors[name];
             var control = field.querySelector('input, select, textarea');
-            if (control) { control.setAttribute('aria-invalid', 'true'); first = first || control; }
+            if (control) { control.setAttribute('aria-invalid', 'true'); }
         });
         notice.textContent = result.message;
         notice.hidden = false;
         notice.focus();
     }
 
-    function setup(form) {
+    function setupForm(form) {
         var url = form.getAttribute('data-rijritme-rest');
         var select = form.querySelector('select[name="start"]');
         var nonce = form.querySelector('input[name="_rijritme_nonce"]');
         var button = form.querySelector('.rijritme-proefles__verstuur');
-        // The visible day and time buttons replace the select, so the browser's own check would point at a hidden field.
+        // The calendar replaces the select, so the browser's own check would point at a hidden field.
         form.noValidate = true;
 
         function refresh() {
-            return getOffer(url).then(function (offer) {
-                if (!offer) { buildPicker(form, select); return; }
-                if (offer.nonce) { nonce.value = offer.nonce; }
-                if (offer.state === 'ok' && offer.days) { fillMoments(select, offer.days); }
-                buildPicker(form, select);
+            var agenda = form.querySelector('.rijritme-agenda');
+            if (!agenda) { return Promise.resolve(); }
+            return refreshAgenda(agenda).then(function (result) {
+                if (result.offer && result.offer.nonce) { nonce.value = result.offer.nonce; }
+                if (result.offer && result.offer.state === 'ok' && result.offer.days) { fillMoments(select, result.offer.days); }
+                setupAgenda(result.agenda);
             });
         }
 
@@ -159,9 +240,12 @@
     }
 
     function start() {
-        if (!window.fetch || !window.FormData) { return; }
-        Array.prototype.forEach.call(document.querySelectorAll('form.rijritme-proefles[data-rijritme-rest]'), setup);
-        Array.prototype.forEach.call(document.querySelectorAll('.rijritme-volgende-proefles[data-rijritme-rest]'), refreshNext);
+        if (!window.fetch || !window.FormData || !Element.prototype.closest) { return; }
+        each(document.querySelectorAll('form.rijritme-proefles[data-rijritme-rest]'), setupForm);
+        each(document.querySelectorAll('.rijritme-agenda[data-modus="los"]'), function (agenda) {
+            refreshAgenda(agenda).then(function (result) { setupAgenda(result.agenda); });
+        });
+        each(document.querySelectorAll('.rijritme-volgende-proefles[data-rijritme-rest]'), refreshNext);
     }
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }

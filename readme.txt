@@ -22,7 +22,8 @@ Met korte codes toon je de prijs van een pakket, of al je pakketten als kaarten:
 
 Proefles aanvragen op je eigen website:
 
-* `[rijritme_proefles]` toont het formulier. De bezoeker kiest een dag en een tijd uit de vrije momenten in je agenda en vult naam, e-mail en telefoon in. De aanvraag komt in Rijritme als verzoek; jij bevestigt de proefles. Het formulier werkt ook zonder JavaScript en met een paginacache.
+* `[rijritme_proefles]` toont het formulier. De bezoeker kiest in een kleine agenda een dag en een tijd uit de vrije momenten en vult naam, e-mail en telefoon in. De aanvraag komt in Rijritme als verzoek; jij bevestigt de proefles. Het formulier werkt ook zonder JavaScript en met een paginacache.
+* `[rijritme_agenda]` toont een kleine agenda met de vrije proeflessen van de komende twee weken (maandag tot en met zaterdag; zondag alleen als er dan iets vrij is). Bij elke dag staat hoeveel momenten vrij zijn; een klik op de dag toont de tijden, een klik op een tijd opent het formulier met dat moment al gekozen. Keuzes: `dagen="7"` (hoeveel dagen vooruit, standaard 14), `compact="1"` (één week tegelijk), `link="/proefles"` (een andere pagina dan die je onder Instellingen koos). Zonder JavaScript ziet de bezoeker per dag de vrije tijden als links. De agenda toont alleen vrije momenten, geen namen. De accentkleur pas je aan met de CSS-variabele `--rijritme-accent` op `.rijritme-agenda`; kies een kleur die goed leesbaar is op wit.
 * `[rijritme_volgende_proefles]` toont één regel, bijvoorbeeld "Eerstvolgende vrije proefles: vrijdag 11 december om 09:00", met een knop naar de pagina met het formulier. Die pagina kies je onder Rijritme → Instellingen; met `link="/proefles"` kies je een andere, met `knop="..."` een andere tekst.
 * Staat de module Proeflesplanner in Rijritme uit, dan zien bezoekers niets en zie jij als beheerder wat je moet doen.
 * Wat de bezoeker invult, gaat via je eigen WordPress-site naar Rijritme en wordt niet in WordPress bewaard.
@@ -48,7 +49,8 @@ WP-Cron draait alleen als er bezoekers zijn. Heeft je hosting een echte cron, la
 == Changelog ==
 
 = 0.3.0 =
-* Proefles aanvragen op je website met `[rijritme_proefles]`, en de eerstvolgende vrije proefles met `[rijritme_volgende_proefles]`.
+* Proefles aanvragen op je website met `[rijritme_proefles]`, de vrije momenten in een kleine agenda met `[rijritme_agenda]`, en de eerstvolgende vrije proefles met `[rijritme_volgende_proefles]`.
+* Korte codes kopiëren met één klik onder Rijritme → Instellingen.
 * Nieuw menu Rijritme met een websitecheck en een blok op het dashboard. De instellingen staan nu onder Rijritme → Instellingen.
 * Aanbiedingen van Rijritme en Hostage, uit te zetten in de instellingen.
 
